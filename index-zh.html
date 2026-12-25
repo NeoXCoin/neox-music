@@ -355,7 +355,7 @@
       if (songs.length) playTrack((current + 1) % songs.length);
     };
 
-    fetch('songs.json')
+    fetch('songs-zh.json')
       .then(r => r.json())
       .then(data => { songs = data; render(); })
       .catch(() => { miniInfo.textContent = '搵唔到 songs.json'; });
