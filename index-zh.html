@@ -16,13 +16,13 @@
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 84px 18px 136px;
+      padding: 84px 18px 132px;
       background: radial-gradient(circle at top, #1d103a 0%, var(--bg) 60%);
       color: var(--text);
       font-family: system-ui, -apple-system, sans-serif;
     }
 
-    /* 左上角純 Logo */
+    /* 右上角 Home Logo */
     .top-bar {
       position: fixed;
       top: 0; left: 0; right: 0;
@@ -30,7 +30,7 @@
       padding: 0 20px;
       display: flex;
       align-items: center;
-      justify-content: flex-start;
+      justify-content: flex-end;
       background: rgba(7, 5, 16, 0.72);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
@@ -39,11 +39,13 @@
     .home-logo-btn {
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
+      gap: 10px;
+      padding: 6px 14px 6px 8px;
+      border-radius: 999px;
       text-decoration: none;
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 600;
       background: rgba(18, 13, 36, 0.85);
       border: 1px solid rgba(34, 211, 238, 0.35);
       box-shadow: 0 0 16px rgba(34, 211, 238, 0.14);
@@ -55,8 +57,8 @@
       box-shadow: 0 0 22px rgba(34, 211, 238, 0.35);
     }
     .home-logo-btn img {
-      width: 32px;
-      height: 32px;
+      width: 30px;
+      height: 30px;
       border-radius: 50%;
       object-fit: cover;
       background: #1d1633;
@@ -91,40 +93,19 @@
       font-size: 0.75rem; background: rgba(168, 85, 247, 0.18); color: #e9d5ff; margin-right: 6px;
     }
 
-    /* 底部播放器 + 極幼進度條 + 跳動 EQ */
+    /* 底部播放器 + 跳動 EQ */
     .mini {
       position: fixed; left: 0; right: 0; bottom: 0;
       background: rgba(12, 8, 26, 0.95);
       backdrop-filter: blur(14px);
       border-top: 1px solid var(--border);
-      padding: 0 16px 12px;
+      padding: 8px 16px 12px;
       z-index: 50;
-    }
-    .seek-wrap {
-      max-width: 760px;
-      margin: 0 auto 8px;
-      height: 10px;
-      display: flex;
-      align-items: center;
-      cursor: pointer;
-    }
-    .seek-track {
-      width: 100%;
-      height: 3px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.12);
-      overflow: hidden;
-    }
-    .seek-fill {
-      height: 100%;
-      width: 0%;
-      background: var(--grad);
-      transition: width 0.15s linear;
     }
     .eq-wrap {
       max-width: 760px;
       margin: 0 auto 8px;
-      height: 20px;
+      height: 22px;
       display: flex;
       align-items: flex-end;
       gap: 3px;
@@ -164,6 +145,7 @@
   <header class="top-bar">
     <a class="home-logo-btn" href="https://neoxcoin.io/index-zh.html" title="返回中文主頁">
       <img src="https://neoxcoin.io/XNXC.png" alt="NXC 主頁" />
+      <span>主頁</span>
     </a>
   </header>
 
@@ -174,12 +156,178 @@
   </div>
 
   <div id="miniBar" class="mini">
-    <div id="seekWrap" class="seek-wrap" title="拖動或點擊跳轉">
-      <div class="seek-track"><div id="seekFill" class="seek-fill"></div></div>
-    </div>
     <div id="eqWrap" class="eq-wrap" aria-hidden="true"></div>
     <div class="mini-inner">
       <div id="nowStage" class="now-stage">
         <img id="miniCover" class="cover-1x1" src="" alt="" />
         <div class="meta">
-          <div id="miniTitle" class="title">未揀選
+          <div id="miniTitle" class="title">未揀選歌曲</div>
+          <div id="miniInfo" class="info">撳上面任何一首開始播</div>
+        </div>
+      </div>
+      <div class="mini-controls">
+        <button id="prevBtn" type="button">上一首</button>
+        <button id="playBtn" type="button">播放</button>
+        <button id="nextBtn" type="button">下一首</button>
+      </div>
+    </div>
+  </div>
+
+  <audio id="audio" preload="metadata" crossorigin="anonymous"></audio>
+  <script>
+    const listEl = document.getElementById('list');
+    const audio = document.getElementById('audio');
+    const miniBar = document.getElementById('miniBar');
+    const eqWrap = document.getElementById('eqWrap');
+    const nowStage = document.getElementById('nowStage');
+    const miniCover = document.getElementById('miniCover');
+    const miniTitle = document.getElementById('miniTitle');
+    const miniInfo = document.getElementById('miniInfo');
+    const playBtn = document.getElementById('playBtn');
+
+    const BAR_COUNT = 28;
+    const bars = Array.from({ length: BAR_COUNT }, () => {
+      const el = document.createElement('div');
+      el.className = 'eq-bar';
+      eqWrap.appendChild(el);
+      return el;
+    });
+
+    let songs = [];
+    let current = -1;
+    let audioCtx = null;
+    let analyser = null;
+    let freqData = null;
+
+    function initAnalyser() {
+      if (audioCtx) return;
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new Ctx();
+        const src = audioCtx.createMediaElementSource(audio);
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 128;
+        src.connect(analyser);
+        analyser.connect(audioCtx.destination);
+        freqData = new Uint8Array(analyser.frequencyBinCount);
+      } catch (_) {
+        analyser = null;
+      }
+    }
+
+    function tickEq(t) {
+      const playing = !audio.paused && !audio.ended;
+      miniBar.classList.toggle('playing', playing);
+
+      if (!playing) {
+        bars.forEach((b) => { b.style.height = '4px'; });
+        requestAnimationFrame(tickEq);
+        return;
+      }
+
+      if (analyser && freqData) {
+        analyser.getByteFrequencyData(freqData);
+        const sum = freqData.reduce((a, b) => a + b, 0);
+        if (sum > 12) {
+          bars.forEach((b, i) => {
+            const v = freqData[i % freqData.length] / 255;
+            b.style.height = `${Math.max(4, Math.round(v * 22))}px`;
+          });
+          requestAnimationFrame(tickEq);
+          return;
+        }
+      }
+
+      // Fallback：同源／CORS 受限時依然有亮感跳動
+      bars.forEach((b, i) => {
+        const wave = 0.5 + 0.5 * Math.sin(t * 0.0085 + i * 0.52);
+        const pulse = 0.5 + 0.5 * Math.cos(t * 0.0042 - i * 0.25);
+        const h = 5 + wave * pulse * 17;
+        b.style.height = `${Math.round(h)}px`;
+      });
+      requestAnimationFrame(tickEq);
+    }
+    requestAnimationFrame(tickEq);
+
+    function render() {
+      listEl.innerHTML = songs.map((s, i) => `
+        <div class="track ${i === current ? 'active' : ''}" onclick="playTrack(${i})">
+          <img class="cover-1x1" src="${s.cover}" alt="${s.title}" />
+          <div class="meta">
+            <div class="title">${s.title}</div>
+            <div class="info"><span class="tag">${s.lang || 'Music'}</span>${s.artist || 'NeoX Music'} · ${s.duration || ''}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function animateSwap(updateFn) {
+      nowStage.classList.add('slide-out-left');
+      setTimeout(() => {
+        updateFn();
+        nowStage.classList.add('slide-in-prep');
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            nowStage.classList.remove('slide-out-left', 'slide-in-prep');
+          });
+        });
+      }, 240);
+    }
+
+    function playTrack(i) {
+      if (!songs[i]) return;
+      current = i;
+      const s = songs[i];
+      render();
+      animateSwap(() => {
+        miniCover.src = s.cover || '';
+        miniTitle.textContent = s.title;
+        miniInfo.textContent = `${s.artist || 'NeoX Music'} · ${s.lang || ''}`;
+      });
+      initAnalyser();
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      audio.src = s.file;
+      audio.play().then(() => {
+        playBtn.textContent = '暫停';
+      }).catch(() => {
+        miniInfo.textContent = '串流受阻或未能載入（已留喺播放器）';
+        playBtn.textContent = '播放';
+      });
+    }
+
+    playBtn.onclick = () => {
+      if (current === -1 && songs.length) return playTrack(0);
+      initAnalyser();
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      if (audio.paused) {
+        audio.play().then(() => { playBtn.textContent = '暫停'; }).catch(() => {
+          miniInfo.textContent = '串流受阻或未能載入（已留喺播放器）';
+        });
+      } else {
+        audio.pause();
+        playBtn.textContent = '播放';
+      }
+    };
+
+    document.getElementById('prevBtn').onclick = () => {
+      if (songs.length) playTrack((current - 1 + songs.length) % songs.length);
+    };
+    document.getElementById('nextBtn').onclick = () => {
+      if (songs.length) playTrack((current + 1) % songs.length);
+    };
+    audio.onerror = () => {
+      if (!audio.src) return;
+      miniInfo.textContent = '音檔載入失敗（需直連或 CORS 支援）';
+      playBtn.textContent = '播放';
+    };
+    audio.onended = () => {
+      if (songs.length) playTrack((current + 1) % songs.length);
+    };
+
+    fetch('songs.json')
+      .then(r => r.json())
+      .then(data => { songs = data; render(); })
+      .catch(() => { miniInfo.textContent = '搵唔到 songs.json'; });
+  </script>
+</body>
+</html>
