@@ -36,32 +36,30 @@
       border-bottom: 1px solid var(--border);
       z-index: 50;
     }
-    .home-logo-btn {
+    .nav-logo-link {
       display: inline-flex;
       align-items: center;
-      gap: 10px;
-      padding: 6px 14px 6px 8px;
-      border-radius: 999px;
-      text-decoration: none;
-      color: var(--text);
-      font-size: 0.9rem;
-      font-weight: 600;
+      justify-content: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
       background: rgba(18, 13, 36, 0.85);
       border: 1px solid rgba(34, 211, 238, 0.35);
       box-shadow: 0 0 16px rgba(34, 211, 238, 0.14);
       transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
     }
-    .home-logo-btn:hover {
+    .nav-logo-link:hover {
       transform: translateY(-1px);
       border-color: #22d3ee;
       box-shadow: 0 0 22px rgba(34, 211, 238, 0.35);
     }
-    .home-logo-btn img {
+    .nav-logo {
       width: 30px;
       height: 30px;
       border-radius: 50%;
       object-fit: cover;
       background: #1d1633;
+      opacity: 1;
     }
 
     .wrap { max-width: 760px; margin: 0 auto; }
@@ -143,9 +141,8 @@
 </head>
 <body>
   <header class="top-bar">
-    <a class="home-logo-btn" href="https://neoxcoin.io/index-zh.html" title="返回中文主頁">
-      <img src="https://neoxcoin.io/XNXC.png" alt="NXC 主頁" />
-      <span>主頁</span>
+    <a href="index-zh.html" class="nav-logo-link" title="返回中文主頁">
+      <img class="nav-logo" src="https://neoxcoin.io/XNXC.png" alt="NeoX Logo">
     </a>
   </header>
 
