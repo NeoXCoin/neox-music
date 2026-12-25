@@ -3,226 +3,123 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NeoX Music — NXC</title>
+  <title>NeoX Music +1 輸入頁（本機）</title>
   <style>
-    :root {
-      --bg: #05050a;
-      --card: #0c0d18;
-      --text: #f4f6ff;
-      --muted: #98a2b8;
-      --grad: linear-gradient(90deg, #60a5fa, #22d3ee);
-      --border: rgba(96, 165, 250, 0.24);
-    }
-    body {
-      margin: 0;
-      padding: 28px 18px 116px;
-      background:
-        radial-gradient(ellipse 80% 45% at 50% -5%, rgba(88, 65, 185, 0.24) 0%, rgba(14, 24, 58, 0.14) 48%, var(--bg) 78%),
-        var(--bg);
-      color: var(--text);
-      font-family: system-ui, -apple-system, sans-serif;
-    }
-    .wrap { max-width: 760px; margin: 0 auto; }
-    h1 {
-      margin: 0 0 6px;
-      font-size: 2rem;
-      background: var(--grad);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    .sub { color: var(--muted); margin: 0 0 24px; font-size: 0.95rem; }
-    .list { display: flex; flex-direction: column; gap: 12px; }
-    .track {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      padding: 12px;
-      border-radius: 14px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      cursor: pointer;
-      transition: transform 0.15s, border-color 0.15s;
-    }
-    .track:hover { transform: translateY(-1px); border-color: rgba(34, 211, 238, 0.55); }
-    .track.active { border-color: #22d3ee; box-shadow: 0 0 20px rgba(34, 211, 238, 0.2); }
-    .cover-1x1 {
-      width: 60px;
-      aspect-ratio: 1 / 1;
-      object-fit: cover;
-      border-radius: 10px;
-      flex-shrink: 0;
-      background: #1d1633;
-      border: 1px solid var(--border);
-    }
-    .meta { flex: 1; min-width: 0; }
-    .title { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .info { color: var(--muted); font-size: 0.85rem; margin-top: 3px; }
-    .tag {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      background: rgba(168, 85, 247, 0.18);
-      color: #e9d5ff;
-      margin-right: 6px;
-    }
-    .mini {
-      position: fixed;
-      left: 0; right: 0; bottom: 0;
-      background: rgba(12, 8, 26, 0.94);
-      backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border);
-      padding: 10px 16px;
-      overflow: hidden;
-    }
-    .mini-inner {
-      max-width: 760px;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    .now-stage {
-      flex: 1;
-      min-width: 0;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
-    }
-    .now-stage.slide-out-left {
-      transform: translateX(-48px);
-      opacity: 0;
-    }
-    .now-stage.slide-in-prep {
-      transition: none;
-      transform: translateX(48px);
-      opacity: 0;
-    }
-    .mini .cover-1x1 { width: 48px; }
-    .mini-controls { display: flex; gap: 8px; flex-shrink: 0; }
-    button {
-      background: var(--grad);
-      color: #070510;
-      border: 0;
-      border-radius: 999px;
-      padding: 8px 14px;
-      font-weight: 700;
-      cursor: pointer;
-    }
+    :root { --bg:#05050a; --card:#0c0d18; --text:#f4f6ff; --muted:#98a2b8; --grad:linear-gradient(90deg,#60a5fa,#22d3ee); --border:rgba(96,165,250,.28); }
+    * { box-sizing:border-box; }
+    body { margin:0; padding:24px; background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,sans-serif; }
+    .wrap { max-width:760px; margin:0 auto; display:grid; gap:12px; }
+    h1 { margin:0; font-size:1.5rem; background:var(--grad); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .sub { margin:0 0 6px; color:var(--muted); font-size:.9rem; }
+    .row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    input, textarea, button { width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:var(--card); color:var(--text); font-size:.95rem; }
+    textarea { min-height:220px; font-family:ui-monospace,Menlo,monospace; font-size:12px; }
+    button { background:var(--grad); color:#05050a; font-weight:700; border:0; cursor:pointer; }
+    button.ghost { background:var(--card); color:var(--text); border:1px solid var(--border); }
+    .btns { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; }
+    .pv { display:flex; align-items:center; gap:12px; padding:10px; border-radius:12px; background:var(--card); border:1px solid var(--border); }
+    .pv img { width:56px; aspect-ratio:1/1; object-fit:cover; border-radius:8px; background:#15192b; }
+    .status { color:#22d3ee; font-size:.88rem; min-height:1.2em; }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <h1>NeoX Music</h1>
-    <p class="sub">自家託管曲目 · 1:1 封面 · 全程留喺播放器播</p>
-    <div id="list" class="list"></div>
-  </div>
+    <h1>NeoX Music +1 輸入頁</h1>
+    <p class="sub">只喺本機輸入同產生 <code>songs.json</code>，之後貼返去 GitHub <code>neox-music</code>。</p>
 
-  <div class="mini">
-    <div class="mini-inner">
-      <div id="nowStage" class="now-stage">
-        <img id="miniCover" class="cover-1x1" src="" alt="" />
-        <div class="meta">
-          <div id="miniTitle" class="title">未揀選歌曲</div>
-          <div id="miniInfo" class="info">撳上面任何一首開始播</div>
-        </div>
-      </div>
-      <div class="mini-controls">
-        <button id="prevBtn" type="button">上一首</button>
-        <button id="playBtn" type="button">播放</button>
-        <button id="nextBtn" type="button">下一首</button>
-      </div>
+    <div class="row">
+      <input id="title" placeholder="歌名（例如：Christmas Magic）" />
+      <input id="lang" value="EN" placeholder="語言（EN / 粵語 / 國語）" />
     </div>
-  </div>
+    <div class="row">
+      <input id="artist" value="NeoX Music" placeholder="歌手／廠牌" />
+      <input id="duration" placeholder="時長（例如：3:28）" />
+    </div>
+    <input id="file" placeholder="音檔路徑或直連 HTTPS URL（例如：A Seat Beside Me.mp3）" />
+    <input id="cover" placeholder="封面路徑或 URL（例如：artworks-2lXRKrRcyT94VAJc-66CTbA-t500x500.jpg）" oninput="syncPv()" />
 
-  <audio id="audio" preload="metadata"></audio>
+    <div class="pv">
+      <img id="pvImg" alt="1:1 封面預覽" />
+      <span id="pvTxt">未填封面</span>
+    </div>
+
+    <div class="btns">
+      <button type="button" onclick="addSong()">+1 加入歌單</button>
+      <button type="button" class="ghost" onclick="loadCurrent()">載入現有 songs.json</button>
+      <button type="button" class="ghost" onclick="downloadJson()">下載 songs.json</button>
+    </div>
+
+    <textarea id="out" placeholder="歌單 JSON 會顯示喺度，亦可以手動貼上現有 songs.json 再 +1"></textarea>
+    <button type="button" onclick="copyOut()">複製完整 songs.json</button>
+    <div id="status" class="status"></div>
+  </div>
 
   <script>
-    const listEl = document.getElementById('list');
-    const audio = document.getElementById('audio');
-    const nowStage = document.getElementById('nowStage');
-    const miniCover = document.getElementById('miniCover');
-    const miniTitle = document.getElementById('miniTitle');
-    const miniInfo = document.getElementById('miniInfo');
-    const playBtn = document.getElementById('playBtn');
-    let songs = [];
-    let current = -1;
+    const out = document.getElementById('out');
+    const statusEl = document.getElementById('status');
+    const setStatus = (m) => { statusEl.textContent = m; };
 
-    function render() {
-      listEl.innerHTML = songs.map((s, i) => `
-        <div class="track ${i === current ? 'active' : ''}" onclick="playTrack(${i})">
-          <img class="cover-1x1" src="${s.cover}" alt="${s.title}" />
-          <div class="meta">
-            <div class="title">${s.title}</div>
-            <div class="info"><span class="tag">${s.lang || 'Music'}</span>${s.artist || 'NeoX Music'} · ${s.duration || ''}</div>
-          </div>
-        </div>
-      `).join('');
+    function syncPv() {
+      const v = document.getElementById('cover').value.trim();
+      document.getElementById('pvImg').src = v;
+      document.getElementById('pvTxt').textContent = v || '未填封面';
     }
 
-    function animateSwap(updateFn) {
-      nowStage.classList.add('slide-out-left');
-      setTimeout(() => {
-        updateFn();
-        nowStage.classList.add('slide-in-prep');
-        requestAnimationFrame(() => {
-          requestAnimationFrame(() => {
-            nowStage.classList.remove('slide-out-left', 'slide-in-prep');
-          });
-        });
-      }, 240);
+    function getList() {
+      const raw = out.value.trim();
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) throw new Error('JSON 必須係陣列 []');
+      return parsed;
     }
 
-    function playTrack(i) {
-      if (!songs[i]) return;
-      current = i;
-      const s = songs[i];
-      render();
-      animateSwap(() => {
-        miniCover.src = s.cover || '';
-        miniTitle.textContent = s.title;
-        miniInfo.textContent = `${s.artist || 'NeoX Music'} · ${s.lang || ''}`;
+    function addSong() {
+      const title = document.getElementById('title').value.trim();
+      const file = document.getElementById('file').value.trim();
+      if (!title || !file) return setStatus('請至少填歌名同音檔路徑／網址');
+      let list;
+      try { list = getList(); } catch (e) { return setStatus('現有 JSON 格式有誤：' + e.message); }
+      list.push({
+        id: 'track-' + String(list.length + 1).padStart(2, '0'),
+        title,
+        artist: document.getElementById('artist').value.trim() || 'NeoX Music',
+        lang: document.getElementById('lang').value.trim() || 'Music',
+        duration: document.getElementById('duration').value.trim(),
+        file,
+        cover: document.getElementById('cover').value.trim()
       });
-      audio.src = s.file;
-      audio.play().then(() => {
-        playBtn.textContent = '暫停';
-      }).catch(() => {
-        miniInfo.textContent = '串流受阻或未能載入（已留喺播放器）';
-        playBtn.textContent = '播放';
-      });
+      out.value = JSON.stringify(list, null, 2);
+      document.getElementById('title').value = '';
+      document.getElementById('file').value = '';
+      document.getElementById('duration').value = '';
+      setStatus(`已加入「${title}」，目前共 ${list.length} 首`);
     }
 
-    playBtn.onclick = () => {
-      if (current === -1 && songs.length) return playTrack(0);
-      if (audio.paused) {
-        audio.play().then(() => { playBtn.textContent = '暫停'; }).catch(() => {
-          miniInfo.textContent = '串流受阻或未能載入（已留喺播放器）';
-        });
-      } else {
-        audio.pause();
-        playBtn.textContent = '播放';
+    async function loadCurrent() {
+      try {
+        const res = await fetch('https://neoxcoin.github.io/neox-music/songs.json?t=' + Date.now());
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        out.value = JSON.stringify(data, null, 2);
+        setStatus(`已載入現有 ${data.length} 首曲目`);
+      } catch (e) {
+        setStatus('未能自動載入（可手動貼上 songs.json）：' + e.message);
       }
-    };
-    document.getElementById('prevBtn').onclick = () => {
-      if (songs.length) playTrack((current - 1 + songs.length) % songs.length);
-    };
-    document.getElementById('nextBtn').onclick = () => {
-      if (songs.length) playTrack((current + 1) % songs.length);
-    };
-    audio.onerror = () => {
-      if (!audio.src) return;
-      miniInfo.textContent = '音檔載入失敗（需直連或 CORS 支援）';
-      playBtn.textContent = '播放';
-    };
-    audio.onended = () => {
-      if (songs.length) playTrack((current + 1) % songs.length);
-    };
+    }
 
-    fetch('songs.json')
-      .then(r => r.json())
-      .then(data => { songs = data; render(); })
-      .catch(() => { miniInfo.textContent = '搵唔到 songs.json'; });
+    function downloadJson() {
+      try { JSON.parse(out.value || '[]'); } catch { return setStatus('JSON 格式有誤，未下載'); }
+      const blob = new Blob([out.value || '[]'], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'songs.json';
+      a.click();
+      setStatus('已下載 songs.json');
+    }
+
+    function copyOut() {
+      navigator.clipboard.writeText(out.value).then(() => setStatus('已複製到剪貼簿'));
+    }
   </script>
 </body>
 </html>
