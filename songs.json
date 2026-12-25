@@ -5,8 +5,8 @@
     "artist": "NeoX Music",
     "lang": "EN",
     "duration": "5:28",
-    "file": "A Seat Beside Me.mp3",
-    "cover": "A Seat Beside Me.jpeg"
+    "file": "track-01.mp3",
+    "cover": "track-01.jpg"
   },
   {
     "id": "track-02",
@@ -14,16 +14,16 @@
     "artist": "NeoX Music",
     "lang": "EN",
     "duration": "1:46",
-    "file": "Busy at the End.mp3",
-    "cover": "Busy at the End.png"
+    "file": "track-02.mp3",
+    "cover": "track-02.png"
   },
   {
     "id": "track-03",
     "title": "404: Love Not Found (Cyber Version)",
     "artist": "NeoX Music",
     "lang": "EN",
-    "duration": "4:53",
-    "file": "404_ Love Not Found (Cyber Version).mp3",
-    "cover": "Rainy neon portrait, hands apart.png"
+    "duration": "",
+    "file": "track-03.mp3",
+    "cover": "track-03.png"
   }
 ]
