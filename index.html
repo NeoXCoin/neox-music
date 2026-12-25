@@ -6,23 +6,62 @@
   <title>NeoX Music — NXC</title>
   <style>
     :root {
-      --bg: #05050a;
-      --card: #0c0d18;
-      --text: #f4f6ff;
-      --muted: #98a2b8;
-      --grad: linear-gradient(90deg, #60a5fa, #22d3ee);
-      --border: rgba(96, 165, 250, 0.24);
+      --bg: #070510;
+      --card: #120d24;
+      --text: #f4f3ff;
+      --muted: #9b95b8;
+      --grad: linear-gradient(90deg, #a855f7, #22d3ee);
+      --border: rgba(168, 85, 247, 0.28);
     }
+    * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 28px 18px 116px;
-      background:
-       radial-gradient(ellipse 80% 45% at 50% -5%, rgba(88, 65, 185, 0.24) 0%, rgba(14, 24, 58, 0.14) 48%, var(--bg) 78%),
-        var(--bg);
+      padding: 84px 18px 132px;
+      background: radial-gradient(circle at top, #1d103a 0%, var(--bg) 60%);
       color: var(--text);
       font-family: system-ui, -apple-system, sans-serif;
     }
-    
+
+    /* Top-left Home Logo */
+    .top-bar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 64px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      background: rgba(7, 5, 16, 0.72);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      z-index: 50;
+    }
+    .nav-logo-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: rgba(18, 13, 36, 0.85);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      box-shadow: 0 0 16px rgba(34, 211, 238, 0.14);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .nav-logo-link:hover {
+      transform: translateY(-1px);
+      border-color: #22d3ee;
+      box-shadow: 0 0 22px rgba(34, 211, 238, 0.35);
+    }
+    .nav-logo {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #1d1633;
+      opacity: 1;
+    }
+
     .wrap { max-width: 760px; margin: 0 auto; }
     h1 {
       margin: 0 0 6px;
@@ -34,99 +73,108 @@
     .sub { color: var(--muted); margin: 0 0 24px; font-size: 0.95rem; }
     .list { display: flex; flex-direction: column; gap: 12px; }
     .track {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      padding: 12px;
-      border-radius: 14px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      cursor: pointer;
-      transition: transform 0.15s, border-color 0.15s;
+      display: flex; align-items: center; gap: 14px; padding: 12px;
+      border-radius: 14px; background: var(--card); border: 1px solid var(--border);
+      cursor: pointer; transition: transform 0.15s, border-color 0.15s;
     }
     .track:hover { transform: translateY(-1px); border-color: rgba(34, 211, 238, 0.55); }
     .track.active { border-color: #22d3ee; box-shadow: 0 0 20px rgba(34, 211, 238, 0.2); }
     .cover-1x1 {
-      width: 60px;
-      aspect-ratio: 1 / 1;
-      object-fit: cover;
-      border-radius: 10px;
-      flex-shrink: 0;
-      background: #1d1633;
-      border: 1px solid var(--border);
+      width: 60px; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 10px;
+      flex-shrink: 0; background: #1d1633; border: 1px solid var(--border);
     }
     .meta { flex: 1; min-width: 0; }
     .title { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .info { color: var(--muted); font-size: 0.85rem; margin-top: 3px; }
     .tag {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      background: rgba(168, 85, 247, 0.18);
-      color: #e9d5ff;
-      margin-right: 6px;
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      font-size: 0.75rem; background: rgba(168, 85, 247, 0.18); color: #e9d5ff; margin-right: 6px;
     }
-    .mini {
-      position: fixed;
-      left: 0; right: 0; bottom: 0;
-      background: rgba(12, 8, 26, 0.94);
-      backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border);
-      padding: 10px 16px;
-      overflow: hidden;
-    }
-    .mini-inner {
-      max-width: 760px;
-      margin: 0 auto;
+
+    .cover-placeholder {
+      width: 48px;
+      aspect-ratio: 1 / 1;
+      border-radius: 10px;
+      flex-shrink: 0;
       display: flex;
       align-items: center;
-      gap: 12px;
+      justify-content: center;
+      font-size: 22px;
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.35), rgba(34, 211, 238, 0.28));
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      box-shadow: 0 0 14px rgba(34, 211, 238, 0.16);
+    }
+
+    /* Bottom player + animated EQ */
+    .mini {
+      position: fixed; left: 0; right: 0; bottom: 0;
+      background: rgba(12, 8, 26, 0.95);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      padding: 8px 16px 12px;
+      z-index: 50;
+    }
+    .eq-wrap {
+      max-width: 760px;
+      margin: 0 auto 8px;
+      height: 22px;
+      display: flex;
+      align-items: flex-end;
+      gap: 3px;
+      padding: 0 2px;
+    }
+    .eq-bar {
+      flex: 1;
+      height: 4px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #22d3ee 0%, #a855f7 100%);
+      box-shadow: 0 0 8px rgba(34, 211, 238, 0.45);
+      transform-origin: bottom;
+      transition: height 0.12s ease, opacity 0.25s ease;
+      opacity: 0.35;
+    }
+    .mini.playing .eq-bar { opacity: 1; }
+
+    .mini-inner {
+      max-width: 760px; margin: 0 auto;
+      display: flex; align-items: center; gap: 12px;
     }
     .now-stage {
-      flex: 1;
-      min-width: 0;
-      display: flex;
-      align-items: center;
-      gap: 12px;
+      flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px;
       transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
     }
-    .now-stage.slide-out-left {
-      transform: translateX(-48px);
-      opacity: 0;
-    }
-    .now-stage.slide-in-prep {
-      transition: none;
-      transform: translateX(48px);
-      opacity: 0;
-    }
+    .now-stage.slide-out-left { transform: translateX(-48px); opacity: 0; }
+    .now-stage.slide-in-prep { transition: none; transform: translateX(48px); opacity: 0; }
     .mini .cover-1x1 { width: 48px; }
     .mini-controls { display: flex; gap: 8px; flex-shrink: 0; }
     button {
-      background: var(--grad);
-      color: #070510;
-      border: 0;
-      border-radius: 999px;
-      padding: 8px 14px;
-      font-weight: 700;
-      cursor: pointer;
+      background: var(--grad); color: #070510; border: 0; border-radius: 999px;
+      padding: 8px 14px; font-weight: 700; cursor: pointer;
     }
   </style>
 </head>
 <body>
+  <header class="top-bar">
+    <a href="https://neoxcoin.io/index.html" class="nav-logo-link" title="Back to English Home">
+      <img class="nav-logo" src="https://neoxcoin.io/XNXC.png" alt="NeoX Logo">
+    </a>
+  </header>
+
   <div class="wrap">
     <h1>NeoX Music</h1>
     <p class="sub">Self-hosted tracks · 1:1 covers · In-player playback</p>
     <div id="list" class="list"></div>
   </div>
 
-  <div class="mini">
+  <div id="miniBar" class="mini">
+    <div id="eqWrap" class="eq-wrap" aria-hidden="true"></div>
     <div class="mini-inner">
       <div id="nowStage" class="now-stage">
-        <img id="miniCover" class="cover-1x1" src="" alt="" />
+        <div id="miniCoverBox" class="cover-placeholder" aria-hidden="true">🎵</div>
+        <img id="miniCover" class="cover-1x1" src="" alt="" style="display:none;" />
         <div class="meta">
           <div id="miniTitle" class="title">No track selected</div>
-          <div id="miniInfo" class="info">Tap any track above to start playback</div>
+          <div id="miniInfo" class="info">Select a track above to play</div>
         </div>
       </div>
       <div class="mini-controls">
@@ -137,18 +185,100 @@
     </div>
   </div>
 
-  <audio id="audio" preload="metadata"></audio>
-
+  <audio id="audio" preload="metadata" crossorigin="anonymous"></audio>
   <script>
     const listEl = document.getElementById('list');
     const audio = document.getElementById('audio');
+    const miniBar = document.getElementById('miniBar');
+    const eqWrap = document.getElementById('eqWrap');
     const nowStage = document.getElementById('nowStage');
     const miniCover = document.getElementById('miniCover');
+    const miniCoverBox = document.getElementById('miniCoverBox');
     const miniTitle = document.getElementById('miniTitle');
     const miniInfo = document.getElementById('miniInfo');
     const playBtn = document.getElementById('playBtn');
+
+    function setMiniCover(src, alt = '') {
+      if (src) {
+        miniCover.alt = alt;
+        miniCover.src = src;
+        miniCover.style.display = 'block';
+        miniCoverBox.style.display = 'none';
+      } else {
+        miniCover.removeAttribute('src');
+        miniCover.style.display = 'none';
+        miniCoverBox.style.display = 'flex';
+      }
+    }
+
+    miniCover.onerror = () => {
+      miniCover.removeAttribute('src');
+      miniCover.style.display = 'none';
+      miniCoverBox.style.display = 'flex';
+    };
+
+    const BAR_COUNT = 28;
+    const bars = Array.from({ length: BAR_COUNT }, () => {
+      const el = document.createElement('div');
+      el.className = 'eq-bar';
+      eqWrap.appendChild(el);
+      return el;
+    });
+
     let songs = [];
     let current = -1;
+    let audioCtx = null;
+    let analyser = null;
+    let freqData = null;
+
+    function initAnalyser() {
+      if (audioCtx) return;
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new Ctx();
+        const src = audioCtx.createMediaElementSource(audio);
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 128;
+        src.connect(analyser);
+        analyser.connect(audioCtx.destination);
+        freqData = new Uint8Array(analyser.frequencyBinCount);
+      } catch (_) {
+        analyser = null;
+      }
+    }
+
+    function tickEq(t) {
+      const playing = !audio.paused && !audio.ended;
+      miniBar.classList.toggle('playing', playing);
+
+      if (!playing) {
+        bars.forEach((b) => { b.style.height = '4px'; });
+        requestAnimationFrame(tickEq);
+        return;
+      }
+
+      if (analyser && freqData) {
+        analyser.getByteFrequencyData(freqData);
+        const sum = freqData.reduce((a, b) => a + b, 0);
+        if (sum > 12) {
+          bars.forEach((b, i) => {
+            const v = freqData[i % freqData.length] / 255;
+            b.style.height = `${Math.max(4, Math.round(v * 22))}px`;
+          });
+          requestAnimationFrame(tickEq);
+          return;
+        }
+      }
+
+      bars.forEach((b, i) => {
+        const wave = 0.5 + 0.5 * Math.sin(t * 0.0085 + i * 0.52);
+        const pulse = 0.5 + 0.5 * Math.cos(t * 0.0042 - i * 0.25);
+        const h = 5 + wave * pulse * 17;
+        b.style.height = `${Math.round(h)}px`;
+      });
+      requestAnimationFrame(tickEq);
+    }
+    requestAnimationFrame(tickEq);
 
     function render() {
       listEl.innerHTML = songs.map((s, i) => `
@@ -181,30 +311,35 @@
       const s = songs[i];
       render();
       animateSwap(() => {
-        miniCover.src = s.cover || '';
+        setMiniCover(s.cover || '', s.title || '');
         miniTitle.textContent = s.title;
         miniInfo.textContent = `${s.artist || 'NeoX Music'} · ${s.lang || ''}`;
       });
+      initAnalyser();
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
       audio.src = s.file;
       audio.play().then(() => {
         playBtn.textContent = 'Pause';
       }).catch(() => {
-        miniInfo.textContent = 'Stream blocked or unavailable (stayed in player)';
+        miniInfo.textContent = 'Stream blocked or failed to load (kept in player)';
         playBtn.textContent = 'Play';
       });
     }
 
     playBtn.onclick = () => {
       if (current === -1 && songs.length) return playTrack(0);
+      initAnalyser();
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
       if (audio.paused) {
         audio.play().then(() => { playBtn.textContent = 'Pause'; }).catch(() => {
-          miniInfo.textContent = 'Stream blocked or unavailable (stayed in player)';
+          miniInfo.textContent = 'Stream blocked or failed to load (kept in player)';
         });
       } else {
         audio.pause();
         playBtn.textContent = 'Play';
       }
     };
+
     document.getElementById('prevBtn').onclick = () => {
       if (songs.length) playTrack((current - 1 + songs.length) % songs.length);
     };
@@ -213,7 +348,7 @@
     };
     audio.onerror = () => {
       if (!audio.src) return;
-      miniInfo.textContent = 'Audio load error (CORS / direct link needed)';
+      miniInfo.textContent = 'Audio failed to load (direct link or CORS required)';
       playBtn.textContent = 'Play';
     };
     audio.onended = () => {
@@ -223,7 +358,7 @@
     fetch('songs.json')
       .then(r => r.json())
       .then(data => { songs = data; render(); })
-      .catch(() => { miniInfo.textContent = 'Missing songs.json'; });
+      .catch(() => { miniInfo.textContent = 'songs.json not found'; });
   </script>
 </body>
 </html>
