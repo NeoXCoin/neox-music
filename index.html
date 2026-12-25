@@ -16,7 +16,7 @@
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 28px 18px 110px;
+      padding: 28px 18px 116px;
       background: radial-gradient(circle at top, #1d103a 0%, var(--bg) 60%);
       color: var(--text);
       font-family: system-ui, -apple-system, sans-serif;
@@ -72,6 +72,7 @@
       backdrop-filter: blur(12px);
       border-top: 1px solid var(--border);
       padding: 10px 16px;
+      overflow: hidden;
     }
     .mini-inner {
       max-width: 760px;
@@ -80,8 +81,25 @@
       align-items: center;
       gap: 12px;
     }
+    .now-stage {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+    }
+    .now-stage.slide-out-left {
+      transform: translateX(-48px);
+      opacity: 0;
+    }
+    .now-stage.slide-in-prep {
+      transition: none;
+      transform: translateX(48px);
+      opacity: 0;
+    }
     .mini .cover-1x1 { width: 48px; }
-    .mini-controls { display: flex; gap: 8px; }
+    .mini-controls { display: flex; gap: 8px; flex-shrink: 0; }
     button {
       background: var(--grad);
       color: #070510;
@@ -96,16 +114,18 @@
 <body>
   <div class="wrap">
     <h1>NeoX Music</h1>
-    <p class="sub">Self-hosted tracks · 1:1 covers · No platform lock-in</p>
+    <p class="sub">Self-hosted tracks · 1:1 covers · In-player playback</p>
     <div id="list" class="list"></div>
   </div>
 
   <div class="mini">
     <div class="mini-inner">
-      <img id="miniCover" class="cover-1x1" src="" alt="" />
-      <div class="meta">
-        <div id="miniTitle" class="title">No track selected</div>
-        <div id="miniInfo" class="info">Tap any track above to start playback</div>
+      <div id="nowStage" class="now-stage">
+        <img id="miniCover" class="cover-1x1" src="" alt="" />
+        <div class="meta">
+          <div id="miniTitle" class="title">No track selected</div>
+          <div id="miniInfo" class="info">Tap any track above to start playback</div>
+        </div>
       </div>
       <div class="mini-controls">
         <button id="prevBtn" type="button">Prev</button>
@@ -120,6 +140,7 @@
   <script>
     const listEl = document.getElementById('list');
     const audio = document.getElementById('audio');
+    const nowStage = document.getElementById('nowStage');
     const miniCover = document.getElementById('miniCover');
     const miniTitle = document.getElementById('miniTitle');
     const miniInfo = document.getElementById('miniInfo');
@@ -139,31 +160,68 @@
       `).join('');
     }
 
+    function animateSwap(updateFn) {
+      nowStage.classList.add('slide-out-left');
+      setTimeout(() => {
+        updateFn();
+        nowStage.classList.add('slide-in-prep');
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            nowStage.classList.remove('slide-out-left', 'slide-in-prep');
+          });
+        });
+      }, 240);
+    }
+
     function playTrack(i) {
       if (!songs[i]) return;
       current = i;
       const s = songs[i];
-      audio.src = s.file;
-      miniCover.src = s.cover;
-      miniTitle.textContent = s.title;
-      miniInfo.textContent = `${s.artist || 'NeoX Music'} · ${s.lang || ''}`;
-      audio.play();
-      playBtn.textContent = 'Pause';
       render();
+      animateSwap(() => {
+        miniCover.src = s.cover || '';
+        miniTitle.textContent = s.title;
+        miniInfo.textContent = `${s.artist || 'NeoX Music'} · ${s.lang || ''}`;
+      });
+      audio.src = s.file;
+      audio.play().then(() => {
+        playBtn.textContent = 'Pause';
+      }).catch(() => {
+        miniInfo.textContent = 'Stream blocked or unavailable (stayed in player)';
+        playBtn.textContent = 'Play';
+      });
     }
 
     playBtn.onclick = () => {
       if (current === -1 && songs.length) return playTrack(0);
-      if (audio.paused) { audio.play(); playBtn.textContent = 'Pause'; }
-      else { audio.pause(); playBtn.textContent = 'Play'; }
+      if (audio.paused) {
+        audio.play().then(() => { playBtn.textContent = 'Pause'; }).catch(() => {
+          miniInfo.textContent = 'Stream blocked or unavailable (stayed in player)';
+        });
+      } else {
+        audio.pause();
+        playBtn.textContent = 'Play';
+      }
     };
-    document.getElementById('prevBtn').onclick = () => playTrack((current - 1 + songs.length) % songs.length);
-    document.getElementById('nextBtn').onclick = () => playTrack((current + 1) % songs.length);
-    audio.onended = () => { if (songs.length) playTrack((current + 1) % songs.length); };
+    document.getElementById('prevBtn').onclick = () => {
+      if (songs.length) playTrack((current - 1 + songs.length) % songs.length);
+    };
+    document.getElementById('nextBtn').onclick = () => {
+      if (songs.length) playTrack((current + 1) % songs.length);
+    };
+    audio.onerror = () => {
+      if (!audio.src) return;
+      miniInfo.textContent = 'Audio load error (CORS / direct link needed)';
+      playBtn.textContent = 'Play';
+    };
+    audio.onended = () => {
+      if (songs.length) playTrack((current + 1) % songs.length);
+    };
 
     fetch('songs.json')
       .then(r => r.json())
-      .then(data => { songs = data; render(); });
+      .then(data => { songs = data; render(); })
+      .catch(() => { miniInfo.textContent = 'Missing songs.json'; });
   </script>
 </body>
 </html>
