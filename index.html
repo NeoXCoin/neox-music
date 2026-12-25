@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-HK">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -104,13 +104,13 @@
     <div class="mini-inner">
       <img id="miniCover" class="cover-1x1" src="" alt="" />
       <div class="meta">
-        <div id="miniTitle" class="title">未揀選歌曲</div>
-        <div id="miniInfo" class="info">撳上面任何一首開始播</div>
+        <div id="miniTitle" class="title">No track selected</div>
+        <div id="miniInfo" class="info">Tap any track above to start playback</div>
       </div>
       <div class="mini-controls">
-        <button id="prevBtn" type="button">上一首</button>
-        <button id="playBtn" type="button">播放</button>
-        <button id="nextBtn" type="button">下一首</button>
+        <button id="prevBtn" type="button">Prev</button>
+        <button id="playBtn" type="button">Play</button>
+        <button id="nextBtn" type="button">Next</button>
       </div>
     </div>
   </div>
@@ -148,14 +148,14 @@
       miniTitle.textContent = s.title;
       miniInfo.textContent = `${s.artist || 'NeoX Music'} · ${s.lang || ''}`;
       audio.play();
-      playBtn.textContent = '暫停';
+      playBtn.textContent = 'Pause';
       render();
     }
 
     playBtn.onclick = () => {
       if (current === -1 && songs.length) return playTrack(0);
-      if (audio.paused) { audio.play(); playBtn.textContent = '暫停'; }
-      else { audio.pause(); playBtn.textContent = '播放'; }
+      if (audio.paused) { audio.play(); playBtn.textContent = 'Pause'; }
+      else { audio.pause(); playBtn.textContent = 'Play'; }
     };
     document.getElementById('prevBtn').onclick = () => playTrack((current - 1 + songs.length) % songs.length);
     document.getElementById('nextBtn').onclick = () => playTrack((current + 1) % songs.length);
