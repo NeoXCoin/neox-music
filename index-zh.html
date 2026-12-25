@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NeoX Music — NXC</title>
+  <style>
+    :root {
+      --bg: #070510;
+      --card: #120d24;
+      --text: #f4f3ff;
+      --muted: #9b95b8;
+      --grad: linear-gradient(90deg, #a855f7, #22d3ee);
+      --border: rgba(168, 85, 247, 0.28);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 28px 18px 110px;
+      background: radial-gradient(circle at top, #1d103a 0%, var(--bg) 60%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    .wrap { max-width: 760px; margin: 0 auto; }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 2rem;
+      background: var(--grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .sub { color: var(--muted); margin: 0 0 24px; font-size: 0.95rem; }
+    .list { display: flex; flex-direction: column; gap: 12px; }
+    .track {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px;
+      border-radius: 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .track:hover { transform: translateY(-1px); border-color: rgba(34, 211, 238, 0.55); }
+    .track.active { border-color: #22d3ee; box-shadow: 0 0 20px rgba(34, 211, 238, 0.2); }
+    .cover-1x1 {
+      width: 60px;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      border-radius: 10px;
+      flex-shrink: 0;
+      background: #1d1633;
+      border: 1px solid var(--border);
+    }
+    .meta { flex: 1; min-width: 0; }
+    .title { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .info { color: var(--muted); font-size: 0.85rem; margin-top: 3px; }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      background: rgba(168, 85, 247, 0.18);
+      color: #e9d5ff;
+      margin-right: 6px;
+    }
+    .mini {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      background: rgba(12, 8, 26, 0.94);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 10px 16px;
+    }
+    .mini-inner {
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .mini .cover-1x1 { width: 48px; }
+    .mini-controls { display: flex; gap: 8px; }
+    button {
+      background: var(--grad);
+      color: #070510;
+      border: 0;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>NeoX Music</h1>
+    <p class="sub">Self-hosted tracks · 1:1 covers · No platform lock-in</p>
+    <div id="list" class="list"></div>
+  </div>
+
+  <div class="mini">
+    <div class="mini-inner">
+      <img id="miniCover" class="cover-1x1" src="" alt="" />
+      <div class="meta">
+        <div id="miniTitle" class="title">未揀選歌曲</div>
+        <div id="miniInfo" class="info">撳上面任何一首開始播</div>
+      </div>
+      <div class="mini-controls">
+        <button id="prevBtn" type="button">上一首</button>
+        <button id="playBtn" type="button">播放</button>
+        <button id="nextBtn" type="button">下一首</button>
+      </div>
+    </div>
+  </div>
+
+  <audio id="audio" preload="metadata"></audio>
+
+  <script>
+    const listEl = document.getElementById('list');
+    const audio = document.getElementById('audio');
+    const miniCover = document.getElementById('miniCover');
+    const miniTitle = document.getElementById('miniTitle');
+    const miniInfo = document.getElementById('miniInfo');
+    const playBtn = document.getElementById('playBtn');
+    let songs = [];
+    let current = -1;
+
+    function render() {
+      listEl.innerHTML = songs.map((s, i) => `
+        <div class="track ${i === current ? 'active' : ''}" onclick="playTrack(${i})">
+          <img class="cover-1x1" src="${s.cover}" alt="${s.title}" />
+          <div class="meta">
+            <div class="title">${s.title}</div>
+            <div class="info"><span class="tag">${s.lang || 'Music'}</span>${s.artist || 'NeoX Music'} · ${s.duration || ''}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function playTrack(i) {
+      if (!songs[i]) return;
+      current = i;
+      const s = songs[i];
+      audio.src = s.file;
+      miniCover.src = s.cover;
+      miniTitle.textContent = s.title;
+      miniInfo.textContent = `${s.artist || 'NeoX Music'} · ${s.lang || ''}`;
+      audio.play();
+      playBtn.textContent = '暫停';
+      render();
+    }
+
+    playBtn.onclick = () => {
+      if (current === -1 && songs.length) return playTrack(0);
+      if (audio.paused) { audio.play(); playBtn.textContent = '暫停'; }
+      else { audio.pause(); playBtn.textContent = '播放'; }
+    };
+    document.getElementById('prevBtn').onclick = () => playTrack((current - 1 + songs.length) % songs.length);
+    document.getElementById('nextBtn').onclick = () => playTrack((current + 1) % songs.length);
+    audio.onended = () => { if (songs.length) playTrack((current + 1) % songs.length); };
+
+    fetch('songs.json')
+      .then(r => r.json())
+      .then(data => { songs = data; render(); });
+  </script>
+</body>
+</html>
