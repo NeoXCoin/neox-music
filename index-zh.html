@@ -30,7 +30,7 @@
       padding: 0 20px;
       display: flex;
       align-items: center;
-      justify-content: flex-start; /* 由 flex-end 改做 flex-start */
+      justify-content: flex-start;
       background: rgba(7, 5, 16, 0.72);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
@@ -89,6 +89,20 @@
     .tag {
       display: inline-block; padding: 2px 8px; border-radius: 999px;
       font-size: 0.75rem; background: rgba(168, 85, 247, 0.18); color: #e9d5ff; margin-right: 6px;
+    }
+
+    .cover-placeholder {
+      width: 48px;
+      aspect-ratio: 1 / 1;
+      border-radius: 10px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.35), rgba(34, 211, 238, 0.28));
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      box-shadow: 0 0 14px rgba(34, 211, 238, 0.16);
     }
 
     /* 底部播放器 + 跳動 EQ */
@@ -156,7 +170,8 @@
     <div id="eqWrap" class="eq-wrap" aria-hidden="true"></div>
     <div class="mini-inner">
       <div id="nowStage" class="now-stage">
-        <img id="miniCover" class="cover-1x1" src="" alt="" />
+        <div id="miniCoverBox" class="cover-placeholder" aria-hidden="true">🎵</div>
+        <img id="miniCover" class="cover-1x1" src="" alt="" style="display:none;" />
         <div class="meta">
           <div id="miniTitle" class="title">未揀選歌曲</div>
           <div id="miniInfo" class="info">撳上面任何一首開始播</div>
@@ -178,9 +193,29 @@
     const eqWrap = document.getElementById('eqWrap');
     const nowStage = document.getElementById('nowStage');
     const miniCover = document.getElementById('miniCover');
+    const miniCoverBox = document.getElementById('miniCoverBox');
     const miniTitle = document.getElementById('miniTitle');
     const miniInfo = document.getElementById('miniInfo');
     const playBtn = document.getElementById('playBtn');
+
+    function setMiniCover(src, alt = '') {
+      if (src) {
+        miniCover.alt = alt;
+        miniCover.src = src;
+        miniCover.style.display = 'block';
+        miniCoverBox.style.display = 'none';
+      } else {
+        miniCover.removeAttribute('src');
+        miniCover.style.display = 'none';
+        miniCoverBox.style.display = 'flex';
+      }
+    }
+
+    miniCover.onerror = () => {
+      miniCover.removeAttribute('src');
+      miniCover.style.display = 'none';
+      miniCoverBox.style.display = 'flex';
+    };
 
     const BAR_COUNT = 28;
     const bars = Array.from({ length: BAR_COUNT }, () => {
@@ -235,7 +270,6 @@
         }
       }
 
-      // Fallback：同源／CORS 受限時依然有亮感跳動
       bars.forEach((b, i) => {
         const wave = 0.5 + 0.5 * Math.sin(t * 0.0085 + i * 0.52);
         const pulse = 0.5 + 0.5 * Math.cos(t * 0.0042 - i * 0.25);
@@ -277,7 +311,7 @@
       const s = songs[i];
       render();
       animateSwap(() => {
-        miniCover.src = s.cover || '';
+        setMiniCover(s.cover || '', s.title || '');
         miniTitle.textContent = s.title;
         miniInfo.textContent = `${s.artist || 'NeoX Music'} · ${s.lang || ''}`;
       });
@@ -327,4 +361,4 @@
       .catch(() => { miniInfo.textContent = '搵唔到 songs.json'; });
   </script>
 </body>
-</html>
+</html>三百幾
