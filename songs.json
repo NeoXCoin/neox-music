@@ -7,5 +7,14 @@
     "duration": "5:28",
     "file": "A Seat Beside Me.mp3",
     "cover": "artworks-2lXRKrRcyT94VAJc-66CTbA-t500x500.jpg"
+  },
+  {
+    "id": "track-02",
+    "title": "Busy at the End",
+    "artist": "NeoX Music",
+    "lang": "EN",
+    "duration": "",
+    "file": "Busy at the End.mp3",
+    "cover": "Busy at the End.png"
   }
 ]
