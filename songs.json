@@ -43,5 +43,14 @@
     "duration": "3:27",
     "file": "Never Pretty Enough.mp3",
     "cover": "Never Pretty Enough_ NeoGothic Reflections.png"
+  },
+  {
+    "id": "track-06",
+    "title": "Born with Nothing",
+    "artist": "NeoX Music",
+    "lang": "EN",
+    "duration": "3:16",
+    "file": "Born with Nothing.mp3",
+    "cover": "Born with nothing.png"
   }
 ]
