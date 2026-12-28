@@ -34,5 +34,14 @@
     "duration": "4:30",
     "file": "The Last Eden (Sci-Fi Version).mp3",
     "cover": "TheLastEden.jpeg"
-  }
+  },
+  {
+    "id": "track-05”,
+    "title": “Never Pretty Enough”,
+    "artist": "NeoX Music",
+    "lang": "EN",
+    "duration": “3”:27,
+    "file": "Never Pretty Enough.mp3",
+    "cover": "Never Pretty Enough_ NeoGothic Reflections.png"
+  },
 ]
