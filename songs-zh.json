@@ -1,5 +1,6 @@
 [
   {
+    "id": "track-01",
     "title": "聖誕的魔法",
     "artist": "NeoX Music",
     "lang": "ZH",
@@ -8,6 +9,7 @@
     "file": "聖誕的魔法.mp3"
   },
   {
+    "id": "track-02",
     "title": "夢裡先遇見",
     "artist": "NeoX Music",
     "lang": "ZH",
