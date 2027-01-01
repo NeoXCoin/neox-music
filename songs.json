@@ -64,6 +64,15 @@
   },
   {
     "id": "track-08",
+    "title": "Did I Dream You First",
+    "artist": "NeoX Music",
+    "lang": "EN",
+    "duration": "3:21",
+    "file": "Did I Dream You First.mp3",
+    "cover": "Did I Dream You First.png"
+  },
+  {
+    "id": "track-09",
     "title": "Your War Our Graves",
     "artist": "NeoX Music",
     "lang": "EN",
@@ -72,7 +81,7 @@
     "cover": "Your War Our Graves.png"
   },
   {
-    "id": "track-09",
+    "id": "track-10",
     "title": "My Little Warrior",
     "artist": "NeoX Music",
     "lang": "EN",
