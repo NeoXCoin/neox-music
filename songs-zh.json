@@ -16,5 +16,14 @@
     "duration": "4:00",
     "cover": "夢裡先遇見.png",
     "file": "夢裡先遇見.mp3"
+  },
+  {
+    "id": "track-03",
+    "title": "一路陪著你",
+    "artist": "NeoX Music",
+    "lang": "ZH",
+    "duration": "5:12",
+    "cover": "一路陪著你.png",
+    "file": "一路陪著你.mp3"
   }
 ]
